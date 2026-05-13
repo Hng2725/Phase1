@@ -67,8 +67,8 @@ Endpoint này sẽ đẩy yêu cầu vào hàng đợi và trả về `cacheKey`
 {
     "status": "pending",
     "message": "Hệ thống AI đang xử lý ngầm yêu cầu của bạn.",
-    "jobId": "ai_job_user123_1778661312274",
-    "cacheKey": "ai_answer:f0c4a183353993790632196eb856cf9c"
+    "jobId": "ai_job_user123_1778661312274", // ID của job
+    "cacheKey": "ai_answer:f0c4a183353993790632196eb856cf9c" // Key để tra cứu kết quả
 }
 ```
 
@@ -76,7 +76,7 @@ Endpoint này sẽ đẩy yêu cầu vào hàng đợi và trả về `cacheKey`
 Dùng `cacheKey` nhận được từ bước trên để lấy kết quả từ AI.
 
 - **Method:** `GET`
-- **URL:** `http://localhost:3000/api/result/ai_answer:f0c4a183353993790632196eb856cf9c`
+- **URL:** `http://localhost:3000/api/result/ai_answer:f0c4a183353993790632196eb856cf9c` // Thay cachekey bằng key mà bạn nhận được từ bước 1
 
 - **Nếu đang xử lý:**
 ```json
@@ -90,7 +90,7 @@ Dùng `cacheKey` nhận được từ bước trên để lấy kết quả từ
 ```json
 {
     "status": "completed",
-    "data": "Thời tiết ở Hanoi hiện tại là 25 độ celsius, có mưa phùn."
+    "data": "Thời tiết ở Hanoi hiện tại là 25 độ C, có mưa phùn."
 }
 ```
 
