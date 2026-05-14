@@ -33,23 +33,27 @@ export async function processWithClaude(prompt: string): Promise<string> {
 
         // 3. Kiểm tra xem Claude có đòi dùng Tool hay không?
         if (response.stop_reason === 'tool_use') {
-            // Tìm khối lệnh tool_use trong câu trả lời
-            const toolUseBlock = response.content.find(c => c.type === 'tool_use') as Anthropic.ToolUseBlock;
+            // Tìm tất cả các khối lệnh tool_use trong câu trả lời
+            const toolUseBlocks = response.content.filter(c => c.type === 'tool_use') as Anthropic.ToolUseBlock[];
 
-            if (toolUseBlock) {
-                // Chạy Tool thực tế thông qua executor đã viết ở Bước 7
-                const toolResult = await executeTool(toolUseBlock.name, toolUseBlock.input);
+            if (toolUseBlocks.length > 0) {
+                const toolResultsContent: Anthropic.ToolResultBlockParam[] = [];
 
-                // Gửi kết quả lại cho Claude để nó đọc và tổng hợp
+                for (const toolUseBlock of toolUseBlocks) {
+                    // Chạy Tool thực tế thông qua executor
+                    const toolResult = await executeTool(toolUseBlock.name, toolUseBlock.input);
+
+                    toolResultsContent.push({
+                        type: 'tool_result',
+                        tool_use_id: toolUseBlock.id,
+                        content: toolResult,
+                    });
+                }
+
+                // Gửi TẤT CẢ kết quả lại cho Claude trong một message duy nhất
                 messages.push({
                     role: 'user',
-                    content: [
-                        {
-                            type: 'tool_result',
-                            tool_use_id: toolUseBlock.id,
-                            content: toolResult,
-                        }
-                    ]
+                    content: toolResultsContent
                 });
 
                 // Vòng lặp while sẽ tiếp tục quay lại vòng mới để Claude phân tích toolResult này
